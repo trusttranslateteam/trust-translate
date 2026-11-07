@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+.env*
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Sanity local files
+.sanity
+
+node_modules/
+.next/
+.vercel/
+
+.env*
+!.env.example
+
+*.log
+
+# Local backups and generated Sanity schema
+TRUST_Translate_*.zip
+schema.json
