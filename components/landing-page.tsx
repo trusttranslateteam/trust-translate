@@ -17,6 +17,7 @@ import {
   CreditCard,
   FileCheck2,
   FilePenLine,
+  Download,
   FileText,
   Globe2,
   Headphones,
@@ -30,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { FaWhatsapp, FaRegEnvelope } from "react-icons/fa";
+import { documentSamples } from "@/lib/document-samples";
 import { copy, type Language } from "@/lib/content";
 import type { SiteContent } from "@/lib/site-content-types";
 import {
@@ -132,10 +134,6 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
     ...service,
     name: lang === "id" ? service.nameId : service.nameEn,
     description: lang === "id" ? service.descriptionId : service.descriptionEn,
-  }));
-  const localizedSamples = siteContent.samples.map((sample) => ({
-    ...sample,
-    category: lang === "id" ? sample.categoryId : sample.categoryEn,
   }));
   const localizedAgreements = lang === "id" ? siteContent.agreementsId : siteContent.agreementsEn;
   const brandMessage = applyTemplate(c.defaultWhatsAppMessage, { brand: fullBrandName });
@@ -435,16 +433,19 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
         <section className="section samples-section" id="samples">
           <div className="content-width">
             <div className="section-top-split">
-              <SectionHeading label={c.samplesLabel} title={c.samplesTitle} description={c.samplesDesc} />
+              <SectionHeading label={c.samplesLabel} title={c.samplesTitle} description={lang === "id" ? "Bandingkan dokumen akademik asli dengan hasil terjemahan bahasa Inggris." : "Compare the original academic document with its English translation."} />
               <div className="sample-lang-pill"><Languages size={22} />ID <ArrowLeftRight size={18} /> EN</div>
             </div>
             <div className="samples-grid">
-              {localizedSamples.map((sample, index) => (
-                <article className={`sample-card sample-theme-${index}`} key={sample.key}>
-                  <header className="sample-header"><div className="sample-header-left"><span className="sample-header-icon">{index === 0 ? <BookOpenText size={25} /> : <FilePenLine size={25} />}</span><h3>{sample.category}</h3></div><span className="sample-number">0{index + 1}</span></header>
-                  <div className="sample-source"><span>{c.sampleFrom}</span><p>{sample.source}</p></div>
-                  <div className="sample-transform"><span /><div><ArrowDown size={21} /></div><span /></div>
-                  <div className="sample-target"><span>{c.sampleTo}</span><p>{sample.result}</p></div>
+              {documentSamples.map((sample, index) => (
+                <article className={`sample-card document-sample sample-theme-${index}`} key={sample.key} lang={sample.key}>
+                  <header className="sample-header"><div className="sample-header-left"><span className="sample-header-icon">{index === 0 ? <BookOpenText size={25} /> : <FilePenLine size={25} />}</span><h3>{index === 0 ? "Bahasa Indonesia" : "English"}</h3></div><span className="sample-number">{index === 0 ? "ID" : "EN"}</span></header>
+                  <div className="sample-source document-preview"><span>{index === 0 ? c.sampleFrom : c.sampleTo}</span><small>{sample.page}</small><h4>{sample.title}</h4><p>{sample.preview}</p></div>
+                  <details className="document-details">
+                    <summary><span className="document-more">{lang === "id" ? "Lihat Selengkapnya" : "Read More"}</span><span className="document-less">{lang === "id" ? "Tampilkan Lebih Sedikit" : "Show Less"}</span><ChevronDown size={18} /></summary>
+                    <div className="document-full">{sample.rest.map((paragraph, i) => <p key={i} className={/^(HALAMAN|PAGE|Male \d|\(Lk |Kepedulian Saat Istri Menstruasi$|Concern During the Wife’s Menstruation$)/.test(paragraph) ? "document-subheading" : undefined}>{paragraph}</p>)}</div>
+                  </details>
+                  {index === 1 && <a className="document-download" href="/Madurese%20Men%20Concern%20Menstruation.pdf" download><Download size={18} />{lang === "id" ? "Unduh PDF" : "Download PDF"}</a>}
                 </article>
               ))}
             </div>
@@ -454,7 +455,7 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
         {/* TERMS */}
         <section className="section terms-section" id="terms">
           <div className="content-width">
-            <SectionHeading label={c.termsLabel} title={c.termsTitle} description={c.termsDesc} align="center" />
+            <SectionHeading label={c.termsLabel} title={c.termsTitle.trim().toUpperCase() === "SERVICE AGREEMENT" ? "Service Agreement" : c.termsTitle} description={c.termsDesc} align="center" />
             <div className="agreement-list">
               {localizedAgreements.map((article, index) => (
                 <details className={`agreement-item agreement-theme-${index % 4}`} key={article.title}>
