@@ -163,9 +163,9 @@ const localizedCopy = defineType({
 
     textField("defaultWhatsAppMessage", "Pesan WhatsApp umum ({{brand}})", "order", 3),
     textField("serviceWhatsAppTemplate", "Template pesan layanan ({{brand}}, {{service}})", "order", 3),
-    textField("pricingWhatsAppTemplate", "Template pesan harga ({{brand}}, {{service}}, {{idToEn}}, {{enToId}})", "order", 4),
+    textField("pricingWhatsAppTemplate", "Template pesan harga ({{brand}}, {{service}}, {{idToEn}}, {{enToId}}, {{unit}})", "order", 4),
     stringField("pricingEmailSubject", "Subjek email untuk kartu harga", "order"),
-    textField("pricingEmailTemplate", "Template isi email harga ({{brand}}, {{service}}, {{idToEn}}, {{enToId}})", "order", 4),
+    textField("pricingEmailTemplate", "Template isi email harga ({{brand}}, {{service}}, {{idToEn}}, {{enToId}}, {{unit}})", "order", 4),
     stringField("orderEmailSubject", "Subjek email formulir ({{brand}})", "order"),
     textField("quoteMessageTemplate", "Template pesan formulir ({{brand}}, {{name}}, {{service}}, {{direction}}, {{pages}}, {{detail}})", "order", 7),
     stringField("pricingEmailAria", "Label aksesibilitas tombol email harga ({{service}})", "order"),
@@ -227,8 +227,8 @@ const siteService = defineType({
     defineField({ name: "nameEn", title: "Nama layanan – English", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "descriptionId", title: "Deskripsi layanan – Bahasa Indonesia", type: "text", rows: 4 }),
     defineField({ name: "descriptionEn", title: "Deskripsi layanan – English", type: "text", rows: 4 }),
-    defineField({ name: "priceIdToEn", title: "Harga ID → EN per halaman (angka)", type: "number", validation: (rule) => rule.required().min(0) }),
-    defineField({ name: "priceEnToId", title: "Harga EN → ID per halaman (angka)", type: "number", validation: (rule) => rule.required().min(0) }),
+    defineField({ name: "priceIdToEn", title: "Harga ID → EN per halaman / 2.500 kata (angka)", type: "number", validation: (rule) => rule.required().min(0) }),
+    defineField({ name: "priceEnToId", title: "Harga EN → ID per halaman / 2.500 kata (angka)", type: "number", validation: (rule) => rule.required().min(0) }),
   ],
   preview: { select: { title: "nameId", subtitle: "nameEn" } },
 });

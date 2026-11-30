@@ -122,7 +122,12 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
     pages: "",
     detail: "",
   });
-  const c = { ...copy[lang], ...(lang === "id" ? siteContent.id : siteContent.en) };
+  const remoteCopy = lang === "id" ? siteContent.id : siteContent.en;
+  const c = { ...copy[lang], ...remoteCopy,
+    pricingDesc: copy[lang].pricingDesc,
+    pricingNote: copy[lang].pricingNote,
+    faqs: (remoteCopy.faqs ?? copy[lang].faqs).map((faq) => /Translate Document:|Harga EN → ID \/ ID → EN:|EN → ID \/ ID → EN rates:/.test(faq.answer) ? copy[lang].faqs.find((item) => item.answer.includes("Translate Document")) ?? faq : faq),
+  };
   const brandName = siteContent.brandName || "TRUST";
   const brandSuffix = siteContent.brandSuffix || "Translate";
   const fullBrandName = `${brandName} ${brandSuffix}`.trim();
@@ -132,6 +137,8 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
   const contactWhatsAppUrl = `https://wa.me/${contactWhatsAppNumber.replace(/\D/g, "")}`;
   const localizedServices = siteContent.services.map((service) => ({
     ...service,
+    priceIdToEn: Math.max(service.priceIdToEn, service.priceEnToId),
+    priceEnToId: Math.min(service.priceIdToEn, service.priceEnToId),
     name: lang === "id" ? service.nameId : service.nameEn,
     description: lang === "id" ? service.descriptionId : service.descriptionEn,
   }));
@@ -225,7 +232,9 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
 
   const selectedQuoteService = localizedServices.find((service) => service.key === quote.service);
   const emailSubject = applyTemplate(c.orderEmailSubject, { brand: fullBrandName });
-  const quoteText = applyTemplate(c.quoteMessageTemplate, {
+  const websiteQuote = quote.service === "website";
+  const quoteTemplate = websiteQuote ? c.quoteMessageTemplate.replace("Jumlah halaman:", "Jumlah kata:").replace("Number of pages:", "Number of words:") : c.quoteMessageTemplate;
+  const quoteText = applyTemplate(quoteTemplate, {
     brand: fullBrandName,
     name: quote.name.trim() || (lang === "id" ? "Belum diisi" : "Not provided"),
     service: selectedQuoteService?.name || quote.service,
@@ -388,14 +397,16 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
                 const Icon = serviceIcons[index % serviceIcons.length];
                 const idToEnPrice = formatPrice(service.priceIdToEn, lang);
                 const enToIdPrice = formatPrice(service.priceEnToId, lang);
+                const unit = service.key === "website" ? (lang === "id" ? "/ 2.500 kata" : "/ 2,500 words") : c.pricingPer;
                 const templateValues = {
                   brand: fullBrandName,
                   service: service.name,
                   idToEn: idToEnPrice,
                   enToId: enToIdPrice,
+                  unit: ` ${unit}`,
                 };
-                const message = applyTemplate(c.pricingWhatsAppTemplate, templateValues);
-                const emailBody = applyTemplate(c.pricingEmailTemplate, templateValues);
+                const message = applyTemplate(c.pricingWhatsAppTemplate.replace(/\/(halaman|page)\b/g, "{{unit}}"), templateValues);
+                const emailBody = applyTemplate(c.pricingEmailTemplate.replace(/\/(halaman|page)\b/g, "{{unit}}"), templateValues);
                 return (
                   <article key={service.key} className={`pricing-card pricing-theme-${index}`}>
                     <div className="pricing-card-top">
@@ -403,17 +414,20 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
                       <div className="pricing-meta">0{index + 1} / 04</div>
                     </div>
                     <h3>{service.name}</h3>
+                    <div className="pricing-start">
+                      <span className="pricing-start-label">{lang === "id" ? "Mulai dari" : "Starting from"}</span>
+                      <div className="pricing-start-value"><strong className="price-amount">{enToIdPrice}</strong><span className="price-period">{unit}</span></div>
+                    </div>
                     <div className="pricing-directions">
-                      <div className="price-direction-row">
-                        <span className="price-direction-label">{c.pricingDirectionIdToEn}</span>
-                        <strong>{idToEnPrice}</strong>
-                      </div>
                       <div className="price-direction-row">
                         <span className="price-direction-label">{c.pricingDirectionEnToId}</span>
                         <strong>{enToIdPrice}</strong>
                       </div>
+                      <div className="price-direction-row">
+                        <span className="price-direction-label">{c.pricingDirectionIdToEn}</span>
+                        <strong>{idToEnPrice}</strong>
+                      </div>
                     </div>
-                    <span className="price-period">{c.pricingPer}</span>
                     <div className="pricing-line" />
                     <p>{service.description}</p>
                     <div className="pricing-actions">
@@ -522,10 +536,10 @@ export default function LandingPage({ siteContent }: { siteContent: SiteContent 
               <div className="quote-fields">
                 <div className="form-field"><label htmlFor="quote-name">{c.orderName}</label><input id="quote-name" type="text" autoComplete="name" maxLength={100} placeholder={c.orderNamePlaceholder} value={quote.name} onChange={(event) => setQuote({ ...quote, name: event.target.value })} /></div>
                 <div className="form-grid">
-                  <div className="form-field"><label htmlFor="quote-service">{c.orderService}</label><select id="quote-service" value={quote.service} onChange={(event) => setQuote({ ...quote, service: event.target.value })}>{localizedServices.map((service) => <option key={service.key} value={service.key}>{service.name}</option>)}</select></div>
+                  <div className="form-field"><label htmlFor="quote-service">{c.orderService}</label><select id="quote-service" value={quote.service} onChange={(event) => setQuote({ ...quote, service: event.target.value, pages: "" })}>{localizedServices.map((service) => <option key={service.key} value={service.key}>{service.name}</option>)}</select></div>
                   <div className="form-field"><label htmlFor="quote-direction">{c.orderDirection}</label><select id="quote-direction" value={quote.direction} onChange={(event) => setQuote({ ...quote, direction: event.target.value })}><option value="ID → EN">{c.orderDirectionIdToEn}</option><option value="EN → ID">{c.orderDirectionEnToId}</option></select></div>
                 </div>
-                <div className="form-field"><label htmlFor="quote-pages">{c.orderPages}</label><input id="quote-pages" type="number" min="1" max="9999" inputMode="numeric" placeholder={c.orderPagesPlaceholder} value={quote.pages} onChange={(event) => setQuote({ ...quote, pages: event.target.value })} /></div>
+                <div className="form-field"><label htmlFor="quote-pages">{websiteQuote ? (lang === "id" ? "Jumlah kata (opsional)" : "Number of words (optional)") : c.orderPages}</label><input id="quote-pages" type="number" min="1" max={websiteQuote ? 99999999 : 9999} inputMode="numeric" placeholder={websiteQuote ? (lang === "id" ? "Contoh: 2500" : "e.g. 2500") : c.orderPagesPlaceholder} value={quote.pages} onChange={(event) => setQuote({ ...quote, pages: event.target.value })} /></div>
                 <div className="form-field"><label htmlFor="quote-details">{c.orderDetail}</label><textarea id="quote-details" rows={4} maxLength={2000} placeholder={c.orderDetailPlaceholder} value={quote.detail} onChange={(event) => setQuote({ ...quote, detail: event.target.value })} /></div>
                 <div className="quote-buttons"><a href={quoteWhatsApp} className="btn btn-primary quote-wa" target="_blank" rel="noopener noreferrer"><FaWhatsapp size={21} />{c.orderActionWA}<ArrowUpRight size={19} /></a><a href={quoteEmail} className="btn btn-quote-email"><FaRegEnvelope size={21} />{c.orderActionEmail}<ArrowUpRight size={19} /></a></div>
                 <p className="quote-privacy"><LockKeyhole size={16} />{c.orderPrivacy}</p>
